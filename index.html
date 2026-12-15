@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bucket Storage — UAS Cloud Computing Universitas Pamulang</title>
+    <meta
+      name="description"
+      content="Simulasi penyimpanan cloud berbasis objek (ala Amazon S3 / Google Cloud Storage) menggunakan HTML, CSS, JavaScript murni, dan IndexedDB untuk pengelolaan dokumen akademik Universitas Pamulang."
+    />
+    <meta property="og:title" content="Bucket Storage — UAS Cloud Computing Universitas Pamulang" />
+    <meta
+      property="og:description"
+      content="Simulasi penyimpanan cloud berbasis objek untuk pengelolaan dokumen akademik (data mahasiswa, dosen, materi kuliah, administrasi, dan arsip)."
+    />
+    <meta property="og:type" content="website" />
+
+    <!-- Google Fonts: Poppins untuk keterbacaan lembut dan modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Stylesheet utama dengan path relatif agar kompatibel di semua static host -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Backdrop untuk sidebar pada layar mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="app-shell">
+      <!-- ==================== SIDEBAR KIRI ==================== -->
+      <aside id="sidebar" class="sidebar" aria-label="Navigasi Bucket">
+        <div class="sidebar-header">
+          <div class="brand-wrap">
+            <div class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">Bucket Storage</h1>
+              <p class="brand-subtitle">Sistem Informasi · Unpam</p>
+            </div>
+          </div>
+          <button
+            id="btn-tutup-sidebar"
+            type="button"
+            class="icon-btn mobile-only"
+            aria-label="Tutup menu samping"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-action">
+          <button id="btn-buat-bucket" type="button" class="btn btn-primary btn-full">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
+            </svg>
+            <span>Buat bucket</span>
+          </button>
+        </div>
+
+        <div class="sidebar-section-label">Daftar Bucket</div>
+        <nav class="bucket-nav" aria-label="Daftar bucket penyimpanan">
+          <ul id="daftar-bucket" class="bucket-list"></ul>
+        </nav>
+
+        <!-- Bagian Bawah Sidebar: Kuota Bucket Aktif & Ringkasan Global -->
+        <div class="sidebar-footer">
+          <div class="quota-card">
+            <div class="quota-header">
+              <span class="quota-title">Kuota bucket aktif</span>
+              <span id="kuota-persen-teks" class="quota-percent tabular-nums">0%</span>
+            </div>
+            <div class="quota-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kuota-progressbar">
+              <div id="kuota-bucket-bar" class="quota-fill" style="width: 0%"></div>
+            </div>
+            <p id="kuota-bucket-teks" class="quota-caption tabular-nums">Total terpakai: 0 MB dari 50 MB</p>
+          </div>
+
+          <p id="total-global-teks" class="global-summary tabular-nums">
+            Total terpakai: 0 MB dari 0 bucket
+          </p>
+
+          <div class="sidebar-utilities">
+            <button id="btn-muat-contoh" type="button" class="btn btn-soft btn-sm">
+              Muat data contoh
+            </button>
+            <button id="btn-reset-data" type="button" class="btn btn-danger-outline btn-sm">
+              Reset data
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== AREA UTAMA KANAN ==================== -->
+      <main class="main-area">
+        <!-- Header Toolbar -->
+        <header class="main-header">
+          <div class="header-top-row">
+            <div class="header-title-group">
+              <button
+                id="btn-buka-sidebar"
+                type="button"
+                class="icon-btn mobile-only"
+                aria-label="Buka daftar bucket"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" x2="20" y1="12" y2="12" />
+                  <line x1="4" x2="20" y1="6" y2="6" />
+                  <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+              </button>
+              <div class="bucket-heading-wrap">
+                <h2 id="judul-bucket-aktif" class="bucket-title">Memuat bucket...</h2>
+                <p id="deskripsi-bucket-aktif" class="bucket-desc"></p>
+              </div>
+            </div>
+
+            <div class="header-actions">
+              <button id="btn-folder-baru" type="button" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 10v6" />
+                  <path d="M9 13h6" />
+                  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+                </svg>
+                <span>Folder baru</span>
+              </button>
+
+              <button id="btn-unggah-file" type="button" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
+                <span>Unggah file</span>
+              </button>
+
+              <button id="btn-hapus-bucket" type="button" class="btn btn-danger-outline">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                </svg>
+                <span>Hapus bucket</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Baris Pencarian -->
+          <div class="search-toolbar">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="input-cari"
+                type="search"
+                class="search-input"
+                placeholder="Cari nama..."
+                autocomplete="off"
+                aria-label="Cari nama file atau folder"
+              />
+              <button
+                id="btn-hapus-cari"
+                type="button"
+                class="search-clear-btn"
+                aria-label="Hapus kata kunci pencarian"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <label class="toggle-scope">
+              <input id="toggle-semua-bucket" type="checkbox" />
+              <span>Cari di semua bucket</span>
+            </label>
+          </div>
+        </header>
+
+        <!-- Breadcrumb Navigasi -->
+        <nav id="breadcrumb-bar" class="breadcrumb-bar" aria-label="Breadcrumb lokasi folder">
+          <button id="btn-kembali" type="button" class="btn-back" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>Kembali</span>
+          </button>
+          <ol id="breadcrumb-list" class="breadcrumb-list"></ol>
+        </nav>
+
+        <!-- Zona Drag & Drop Upload -->
+        <section id="drop-zone" class="drop-zone" aria-label="Zona unggah file">
+          <input
+            id="input-file-upload"
+            type="file"
+            multiple
+            accept=".pdf,.docx,.xlsx,.jpg,.jpeg"
+            hidden
+          />
+          <div class="drop-zone-inner">
+            <div class="drop-zone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                <path d="M12 12v9" />
+                <path d="m16 16-4-4-4 4" />
+              </svg>
+            </div>
+            <div class="drop-zone-copy">
+              <p id="drop-zone-label" class="drop-zone-title">
+                Seret file ke sini untuk mengunggah ke bucket-akademik/
+              </p>
+              <p class="drop-zone-hint">
+                Format yang didukung: PDF, DOCX, XLSX, JPG/JPEG · Maks. 20 MB per file · Kuota 50 MB per bucket
+              </p>
+            </div>
+            <button id="btn-pilih-file-zone" type="button" class="btn btn-secondary btn-sm">
+              Pilih File
+            </button>
+          </div>
+
+          <!-- Progress bar proses unggah -->
+          <div id="upload-progress-wrap" class="upload-progress-wrap" hidden>
+            <div class="upload-progress-meta">
+              <span id="upload-progress-label">Mengunggah...</span>
+              <span id="upload-progress-percent" class="tabular-nums">0%</span>
+            </div>
+            <div class="upload-progress-track">
+              <div id="upload-progress-bar" class="upload-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Daftar Isi Folder / Hasil Pencarian -->
+        <section class="content-panel" aria-label="Daftar folder dan file">
+          <div id="search-banner" class="search-banner" hidden>
+            <span id="search-summary-text"></span>
+          </div>
+
+          <div id="table-container" class="table-container">
+            <div class="list-header" aria-hidden="true">
+              <div class="col-nama">Nama</div>
+              <div class="col-ukuran">Ukuran</div>
+              <div class="col-tanggal">Tanggal Unggah</div>
+              <div class="col-aksi">Aksi</div>
+            </div>
+            <ul id="daftar-item" class="item-list"></ul>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+              </svg>
+            </div>
+            <p id="empty-state-message" class="empty-message">
+              Folder ini kosong. Unggah file atau buat folder baru.
+            </p>
+            <div id="empty-state-actions" class="empty-actions"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== MODAL INPUT (BUAT BUCKET / FOLDER / RENAME) ==================== -->
+    <div id="modal-input" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-input-judul" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-input-judul" class="modal-title">Judul Modal</h3>
+          <button type="button" class="icon-btn modal-close-btn" data-close-modal="modal-input" aria-label="Tutup dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <form id="form-modal-input" class="modal-body" novalidate>
+          <div class="form-group">
+            <label id="modal-input-label" for="modal-input-field" class="form-label">Nama</label>
+            <input id="modal-input-field" type="text" class="form-input" autocomplete="off" />
+            <p id="modal-input-hint" class="form-hint"></p>
+          </div>
+          <div id="modal-desc-group" class="form-group" hidden>
+            <label for="modal-desc-field" class="form-label">Deskripsi (opsional)</label>
+            <input
+              id="modal-desc-field"
+              type="text"
+              class="form-input"
+              placeholder="Contoh: Penyimpanan berkas praktikum"
+              autocomplete="off"
+            />
+          </div>
+          <p id="modal-input-error" class="form-error" role="alert" hidden></p>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-input">Batal</button>
+            <button id="modal-input-submit" type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI HAPUS / RESET ==================== -->
+    <div id="modal-konfirmasi" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-konfirmasi-judul" hidden>
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <h3 id="modal-konfirmasi-judul" class="modal-title">Konfirmasi</h3>
+          <button type="button" class="icon-btn modal-close-btn" data-close-modal="modal-konfirmasi" aria-label="Tutup dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="modal-konfirmasi-pesan" class="confirm-text"></p>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-konfirmasi">Batal</button>
+            <button id="modal-konfirmasi-aksi" type="button" class="btn btn-danger-solid">Ya, Hapus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL PRATINJAU FILE (JPG & PDF) ==================== -->
+    <div id="modal-pratinjau" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-pratinjau-judul" hidden>
+      <div class="modal-card modal-card-preview">
+        <div class="modal-header">
+          <div class="preview-title-wrap">
+            <h3 id="modal-pratinjau-judul" class="modal-title">Pratinjau File</h3>
+            <span id="modal-pratinjau-meta" class="preview-meta tabular-nums"></span>
+          </div>
+          <div class="preview-header-actions">
+            <button id="btn-unduh-dari-pratinjau" type="button" class="btn btn-primary btn-sm">
+              Unduh
+            </button>
+            <button type="button" class="icon-btn modal-close-btn" data-close-modal="modal-pratinjau" aria-label="Tutup pratinjau">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="modal-pratinjau-konten" class="preview-body"></div>
+      </div>
+    </div>
+
+    <!-- Wadah Notifikasi Toast -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Skrip Aplikasi Utama (ES Module Murni Tanpa Build) -->
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
