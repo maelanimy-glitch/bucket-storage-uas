@@ -5,7 +5,7 @@
  */
 
 // Daftar format ekstensi yang diizinkan sesuai ketentuan sistem
-export const EKSTENSI_DIIZINKAN = ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg'];
+export const EKSTENSI_DIIZINKAN = ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg', 'mp4', 'webm', 'mov', 'mkv', 'avi'];
 
 export const PEMETAAN_MIME = {
   pdf: 'application/pdf',
@@ -13,6 +13,11 @@ export const PEMETAAN_MIME = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  mkv: 'video/x-matroska',
+  avi: 'video/x-msvideo',
 };
 
 /**
@@ -164,7 +169,7 @@ export function validasiFormatFile(file) {
       valid: false,
       ekstensi,
       mimeType: file.type || '',
-      pesan: `Format ".${ekstensi || 'tidak diketahui'}" pada "${file.name}" tidak didukung. Hanya PDF, DOCX, XLSX, dan JPG/JPEG yang diizinkan.`,
+      pesan: `Format ".${ekstensi || 'tidak diketahui'}" pada "${file.name}" tidak didukung. Hanya PDF, DOCX, XLSX, JPG/JPEG, dan video (MP4, WEBM, MOV, MKV, AVI) yang diizinkan.`,
     };
   }
 
@@ -186,6 +191,7 @@ export function kategoriTipeFile(ekstensi) {
   if (ext === 'pdf') return 'pdf';
   if (ext === 'docx') return 'docx';
   if (ext === 'xlsx') return 'xlsx';
+  if (['mp4', 'webm', 'mov', 'mkv', 'avi'].includes(ext)) return 'video';
   return 'jpg';
 }
 

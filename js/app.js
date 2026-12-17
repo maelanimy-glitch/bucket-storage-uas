@@ -166,28 +166,42 @@ function buatSvgIkon(jenis) {
       d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
     });
   } else if (jenis === 'jpg') {
+    // JPG: gambar (bingkai, matahari, dan gunung)
     svg.setAttribute('width', '20');
     svg.setAttribute('height', '20');
     tambahPath('rect', { width: '18', height: '18', x: '3', y: '3', rx: '2', ry: '2' });
     tambahPath('circle', { cx: '9', cy: '9', r: '2' });
     tambahPath('path', { d: 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' });
   } else if (jenis === 'xlsx') {
+    // XLSX: tabel / grid
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    tambahPath('rect', { width: '18', height: '18', x: '3', y: '3', rx: '2', ry: '2' });
+    tambahPath('path', { d: 'M3 9h18' });
+    tambahPath('path', { d: 'M3 15h18' });
+    tambahPath('path', { d: 'M9 3v18' });
+  } else if (jenis === 'pdf') {
+    // PDF: dokumen dengan huruf P
     svg.setAttribute('width', '20');
     svg.setAttribute('height', '20');
     tambahPath('path', { d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' });
     tambahPath('path', { d: 'M14 2v4a2 2 0 0 0 2 2h4' });
-    tambahPath('path', { d: 'M8 13h2' });
-    tambahPath('path', { d: 'M14 13h2' });
-    tambahPath('path', { d: 'M8 17h2' });
-    tambahPath('path', { d: 'M14 17h2' });
-  } else if (jenis === 'pdf' || jenis === 'docx') {
+    tambahPath('path', { d: 'M9 18v-6h2a1.8 1.8 0 0 1 0 3.6H9' });
+  } else if (jenis === 'docx') {
+    // DOCX: dokumen dengan garis teks
     svg.setAttribute('width', '20');
     svg.setAttribute('height', '20');
     tambahPath('path', { d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' });
     tambahPath('path', { d: 'M14 2v4a2 2 0 0 0 2 2h4' });
-    tambahPath('path', { d: 'M10 13H8' });
-    tambahPath('path', { d: 'M16 17H8' });
-    tambahPath('path', { d: 'M16 13h-2' });
+    tambahPath('path', { d: 'M8 12h8' });
+    tambahPath('path', { d: 'M8 15.5h8' });
+    tambahPath('path', { d: 'M8 19h5' });
+  } else if (jenis === 'video') {
+    // VIDEO: layar dengan tombol play
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    tambahPath('rect', { width: '20', height: '14', x: '2', y: '5', rx: '3', ry: '3' });
+    tambahPath('polygon', { points: '10 9.5 15 12 10 14.5' });
   } else if (jenis === 'preview') {
     svg.setAttribute('width', '16');
     svg.setAttribute('height', '16');
@@ -219,6 +233,23 @@ function buatSvgIkon(jenis) {
 
   return svg;
 }
+
+/**
+ * Membuat chip kecil berisi label format file (PDF, DOCX, XLSX, JPG).
+ * Dipakai di daftar file, hasil pencarian, dan modal pratinjau.
+ * @param {'pdf'|'docx'|'xlsx'|'jpg'|'video'} kategori
+ * @param {string} [ekstensi] dipakai sebagai label untuk video (MP4, WEBM, dst.)
+ * @returns {HTMLSpanElement}
+ */
+function buatChipFormat(kategori, ekstensi = '') {
+  const chip = document.createElement('span');
+  chip.className = `file-chip file-${kategori}`;
+  chip.textContent = (kategori === 'video' && ekstensi ? ekstensi : kategori).toUpperCase();
+  return chip;
+}
+
+/** Format video yang bisa diputar langsung oleh browser (untuk pratinjau). */
+const EKSTENSI_VIDEO_BISA_DIPUTAR = ['mp4', 'webm', 'mov'];
 
 /**
  * Menampilkan notifikasi toast di pojok kanan bawah.
@@ -718,8 +749,9 @@ function renderDaftarFolderDanFile(folders, files, modePencarian) {
     const colNama = document.createElement('div');
     colNama.className = 'col-nama';
 
+    // Ikon berwarna sesuai format file (PDF / DOCX / XLSX / JPG)
     const ikonBox = document.createElement('div');
-    ikonBox.className = `item-icon icon-${kategori}`;
+    ikonBox.className = `item-icon icon-${kategori} file-${kategori}`;
     ikonBox.appendChild(buatSvgIkon(kategori));
 
     const blokNama = document.createElement('div');
@@ -732,7 +764,13 @@ function renderDaftarFolderDanFile(folders, files, modePencarian) {
     } else {
       teksNama.textContent = file.nama;
     }
-    blokNama.appendChild(teksNama);
+
+    // Nama file + chip label format di sebelahnya
+    const barisNama = document.createElement('div');
+    barisNama.className = 'item-name-row';
+    barisNama.appendChild(teksNama);
+    barisNama.appendChild(buatChipFormat(kategori, file.ekstensi));
+    blokNama.appendChild(barisNama);
 
     if (modePencarian && file.pathLokasi) {
       const teksPath = document.createElement('span');
@@ -755,8 +793,12 @@ function renderDaftarFolderDanFile(folders, files, modePencarian) {
     const colAksi = document.createElement('div');
     colAksi.className = 'col-aksi';
 
-    // Pratinjau hanya untuk JPG/JPEG dan PDF
-    if (kategori === 'jpg' || kategori === 'pdf') {
+    // Pratinjau untuk JPG/JPEG, PDF, dan video yang didukung browser
+    const bisaPratinjau =
+      kategori === 'jpg' ||
+      kategori === 'pdf' ||
+      (kategori === 'video' && EKSTENSI_VIDEO_BISA_DIPUTAR.includes(file.ekstensi));
+    if (bisaPratinjau) {
       const btnPratinjau = buatTombolAksiBaris('preview', `Pratinjau ${file.nama}`, () =>
         tanganiPratinjauFile(file.id)
       );
@@ -958,16 +1000,28 @@ async function tanganiPratinjauFile(fileId) {
     state.urlPratinjauAktif = url;
     state.filePratinjauAktif = detail;
 
-    el.modalPratinjauJudul.textContent = detail.nama;
-    el.modalPratinjauMeta.textContent = `${detail.ekstensi.toUpperCase()} · ${formatUkuran(detail.ukuran)} · ${formatTanggal(detail.diunggahPada)}`;
-
     const kategori = kategoriTipeFile(detail.ekstensi);
+
+    el.modalPratinjauJudul.textContent = detail.nama;
+    // Meta pratinjau: chip format + ukuran + tanggal unggah
+    el.modalPratinjauMeta.replaceChildren(
+      buatChipFormat(kategori, detail.ekstensi),
+      document.createTextNode(`${formatUkuran(detail.ukuran)} · ${formatTanggal(detail.diunggahPada)}`)
+    );
+
     if (kategori === 'jpg') {
       const img = document.createElement('img');
       img.src = url;
       img.alt = detail.nama;
       img.className = 'preview-image';
       el.modalPratinjauKonten.appendChild(img);
+    } else if (kategori === 'video') {
+      const video = document.createElement('video');
+      video.src = url;
+      video.controls = true;
+      video.preload = 'metadata';
+      video.className = 'preview-video';
+      el.modalPratinjauKonten.appendChild(video);
     } else if (kategori === 'pdf') {
       const frame = document.createElement('iframe');
       frame.src = url;
@@ -1247,6 +1301,15 @@ function pasangEventListeners() {
  */
 async function mulaiAplikasi() {
   pasangEventListeners();
+
+  // Izinkan pemilihan video di dialog file + perbarui teks petunjuk sesuai batas ukuran
+  el.inputFileUpload.setAttribute('accept', '.pdf,.docx,.xlsx,.jpg,.jpeg,.mp4,.webm,.mov,.mkv,.avi');
+  const petunjukDropZone = document.querySelector('.drop-zone-hint');
+  if (petunjukDropZone) {
+    petunjukDropZone.textContent =
+      `Format yang didukung: PDF, DOCX, XLSX, JPG/JPEG, video (MP4, WEBM, MOV, MKV, AVI) · ` +
+      `Maks. ${MAKS_UKURAN_FILE_MB} MB per file · Kuota ${KUOTA_BUCKET_MB} MB per bucket`;
+  }
 
   try {
     await inisialisasiStorage();

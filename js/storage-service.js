@@ -20,8 +20,8 @@ import {
 /* ============================================================================
  * KONSTANTA BATAS PENYIMPANAN (WAJIB DI ATAS 10 MB — MUDAH DIUBAH)
  * ============================================================================ */
-export const KUOTA_BUCKET_MB = 50; // Kuota maksimal per bucket: 50 MB
-export const MAKS_UKURAN_FILE_MB = 20; // Ukuran maksimal per file: 20 MB
+export const KUOTA_BUCKET_MB = 500; // Kuota maksimal per bucket: 50 MB
+export const MAKS_UKURAN_FILE_MB = 100; // Ukuran maksimal per file: 20 MB
 
 export const KUOTA_BUCKET_BYTES = KUOTA_BUCKET_MB * 1024 * 1024;
 export const MAKS_UKURAN_FILE_BYTES = MAKS_UKURAN_FILE_MB * 1024 * 1024;

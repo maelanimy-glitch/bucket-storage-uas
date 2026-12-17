@@ -51,6 +51,10 @@
   --file-jpg-fg: #D9A441;
   --file-jpg-chip: #A8741A;
 
+  --file-video-bg: #E9E0F7;
+  --file-video-fg: #9B7FC7;
+  --file-video-chip: #6E54A0;
+
   /* Geometri & Bayangan Halus */
   --radius-sm: 10px;
   --radius-md: 12px;
@@ -750,6 +754,12 @@ input:focus-visible {
   color: var(--file-jpg-fg);
 }
 
+.item-icon.file-video,
+.item-icon.icon-video {
+  background-color: var(--file-video-bg);
+  color: var(--file-video-fg);
+}
+
 .item-name-block {
   min-width: 0;
   display: flex;
@@ -821,6 +831,12 @@ input:focus-visible {
   background-color: var(--file-jpg-bg);
   color: var(--file-jpg-chip);
   border-color: rgba(217, 164, 65, 0.34);
+}
+
+.file-chip.file-video {
+  background-color: var(--file-video-bg);
+  color: var(--file-video-chip);
+  border-color: rgba(155, 127, 199, 0.34);
 }
 
 .search-highlight {
@@ -1195,6 +1211,14 @@ input:focus-visible {
   border: 1px solid var(--border-color);
   background-color: var(--bg-card);
   object-fit: contain;
+}
+
+.preview-video {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background-color: #2D2429;
 }
 
 .preview-pdf-frame {
